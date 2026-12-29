@@ -162,6 +162,45 @@ set('tpl',[...tpls().filter(t=>t.from<id),{from:id,days}]);status(a==='repeat'?'
 else return;render()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!document.activeElement?.matches('input,textarea'))render()});
 
+/* home redesign (Home only) */
+P.home=()=>{const d=today(),f=focus(),m=+f.slice(5,7)-1,q=(m/3|0)+1,h=new Date().getHours();
+const style=[['--h-main','main'],['--h-paper','card'],['--h-blush','accent'],['--h-back','bg'],['--h-ink','ink']].map(([v,k])=>get(k)?`${v}:${get(k)}`:'').join(';');
+const file=(to,label)=>`<label class="pill">${label}<input type="file" accept="image/*" data-himg="${to}" hidden></label>`;
+const profile=(k,add)=>file('kv:'+k,get(k)?'Replace':add)+(get(k)?`<button class="pill" data-a="clear" data-id="${k}">Delete</button>`:'');
+const box=(cls,title,body)=>`<section class="box ${cls}"><h3>${title}</h3>${body}</section>`;
+const empty=t=>`<p class="empty">${t}</p>`;
+const tk=all('task',o=>o.date===d),done=tk.filter(o=>o.done).length;
+const goals=s=>all('list',o=>o.scope===s&&o.title).map(o=>`<li class="${o.done?'struck':''}">${o.done?'✓ ':''}${esc(o.title)}</li>`).join('');
+const list_=(s,none)=>goals(s)?`<ul>${goals(s)}</ul>`:empty(none);
+const wk=workoutsOn(d).map(w=>`<b class="lead">${w.done?'✓ ':''}${esc(w.title||'Workout')}</b> ${esc(w.time)}<ul>${(w.ex||[]).map(x=>`<li>${x.done?'✓ ':''}${esc(x.name)} ${esc(x.sets)}${x.reps?' × '+esc(x.reps):''}</li>`).join('')}</ul>`).join('');
+const st=all('event',e=>e.cat==='Medical Studies'&&(e.date===d||e.revise===d)).map(e=>`<p><b class="lead">${e.done?'✓ ':''}${e.revise===d?'Revise: ':''}${esc(e.subject||e.title||'Study session')}</b><br>${esc([e.topic,e.title,e.time].filter(Boolean).join(', '))}</p>`).join('');
+const v=+get('water:'+d,0);
+const photos=(scope,title)=>box('photos',title,all('img',o=>o.scope===scope).map(o=>`<figure><img src="${o.data}" alt="">${file('id:'+o.id,'Replace')}<button class="pill" data-a="del" data-id="${o.id}">Delete</button></figure>`).join('')+`<label class="addphoto">＋<br>Add photo<input type="file" accept="image/*" data-himg="new:${scope}" hidden></label>`);
+return `<div class="home" style="${style}">
+<header><div class="coverimg" style="${get('heroimg')?`background-image:url(${get('heroimg')})`:''}"><div class="tools">${profile('heroimg','Add cover')}</div></div>
+<div class="who"><div class="face">${get('avatar')?`<img src="${get('avatar')}" alt="Profile picture">`:'♡'}</div><div><h1>Hi, ${esc(get('name','Amani'))}</h1><p class="greet">Good ${h<12?'Morning':h<18?'Afternoon':'Evening'}</p><p>${nice(d)}, ${d.slice(0,4)}</p></div></div>
+<div class="tools">${profile('avatar','Add profile photo')}<a class="pill" href="#day/${d}">View today’s plan</a></div></header>
+<div class="board">
+<section class="box quote"><svg viewBox="0 0 32 29" aria-hidden="true"><path d="M16 28C-9 11 6-7 16 6 26-7 41 11 16 28Z"/></svg><h3>Daily quote</h3><textarea data-k="quote" rows="3" placeholder="Write your own words here">${esc(get('quote'))}</textarea></section>
+${box('tasks','Today’s tasks',`<p>${done} done, ${tk.length-done} remaining</p>${tk.map(o=>`<div class="row ${o.done?'done':''}">${chk(o)}${inp(o,'title','text','Task')}<button class="q" data-a="del" data-id="${o.id}">Delete</button></div>`).join('')}${adder({type:'task',title:'',pri:'Normal',date:d},'Add task')}`)}
+${box('priority','Main priority',all('list',o=>o.scope==='annualpri').map(o=>`<div class="row ${o.done?'done':''}">${chk(o)}${inp(o,'title','text','Priority')}<button class="q" data-a="del" data-id="${o.id}">Delete</button></div>`).join('')+adder({type:'list',scope:'annualpri',title:''},'Add priority'))}
+${box('ticket workout','Today’s workout',(wk||empty('No workout planned for today.'))+`<a href="#fitness/${d}">Open fitness calendar</a>`)}
+${box('ticket study','Today’s study',(st||empty('No study planned for today.'))+`<a href="#study/${d}">Open study calendar</a>`)}
+${box('goals',`This month’s goals: ${M[m]}`,list_('m'+m+'goals','Your goals will appear here once you write them.')+`<a href="#month/${m+1}">Open monthly plan</a><h4>Quarter ${q} goals</h4>`+list_('q'+q+'obj','No quarter goals yet.')+`<a href="#roadmap">Open roadmap</a>`)}
+${box('water','Water',`<p><b class="lead">${v}</b> of 3000 ml, ${Math.max(0,3000-v)} ml left</p>${[0,1,2,3].map(i=>`<button class="drop ${v>=(i+1)*750?'':'off'}" data-a="water" aria-label="Add 750 ml">💧</button>`).join('')}<progress max="3000" value="${v}"></progress><button class="q" data-a="unwater">Undo 750 ml</button>${field('water:'+d,'Correct (ml)','number')}<details><summary>History</summary>${Object.keys(S).filter(k=>k.startsWith('k:water:')).sort().reverse().map(k=>`<div>${k.slice(8)}: ${esc(S[k].v)} ml</div>`).join('')}</details>`)}
+<a class="box journal" href="#journal/${d}"><span>Daily journaling</span><small>Open today’s page</small></a>
+${photos('home-moments','My moments')}${photos('home-insp','Little inspiration')}
+${box('miles','Upcoming milestones',all('list',o=>o.scope==='milestones').map(o=>`<div class="row ${o.done?'done':''}">${chk(o)}${inp(o,'title','text','Milestone')}<button class="q" data-a="del" data-id="${o.id}">Delete</button></div>`).join('')+adder({type:'list',scope:'milestones',title:''},'Add milestone')+`<p class="chips">${[1,2,3,4].map(n=>`<a href="#q/${n}">Quarter ${n}</a>`).join('')}</p><p class="chips">${M.map((n,i)=>`<a href="#month/${i+1}">${n.slice(0,3)}</a>`).join('')}</p>`)}
+</div>
+<details class="box"><summary>Schedule and deadlines</summary>${events(e=>e.date===d,{date:d},'Today’s schedule')}${events(e=>e.cat==='Important deadlines'&&e.date>=d&&!e.done,{date:add(d,1),cat:'Important deadlines'},'Upcoming deadlines')}</details></div>`};
+async function homePhoto(input){const f=input.files[0];if(!f)return;status('Saving photo…');try{
+const url=URL.createObjectURL(f),im=new Image();im.src=url;await im.decode();const s=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
+const data=c.toDataURL('image/jpeg',.8),[kind,key]=input.dataset.himg.split(':');
+const o=kind==='kv'?{id:'k:'+key,type:'kv',v:data}:kind==='id'?{...S[key],data}:{id:uid(),pos:Date.now(),type:'img',scope:key,data,caption:''};
+if(!DB)throw Error('storage is unavailable here');
+const save=()=>req('items','readwrite',x=>x.put(o));try{await save()}catch{DB=await open();await save()}
+S[o.id]=o;render();status('Photo saved ✓')}catch(x){status('Photo NOT saved');alert('Photo not saved: '+x.message)}}
+addEventListener('click',e=>{const t=e.target;if(t.dataset?.himg)t.onchange=()=>homePhoto(t)},true);
 /* events */
 addEventListener('input',e=>{const t=e.target,d=t.dataset;if(t.id==='search'){const q=t.value.toLowerCase();document.querySelectorAll('.entry').forEach(x=>x.hidden=!x.textContent.toLowerCase().includes(q))}else if(d.k)set(d.k,t.value);else if(d.f)put({...S[d.id],[d.f]:t.type==='checkbox'?t.checked:t.value})});
 addEventListener('change',async e=>{const t=e.target,d=t.dataset;
