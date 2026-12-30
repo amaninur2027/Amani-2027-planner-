@@ -344,6 +344,14 @@ else if(s==='ver'){const p=S[id].prev;copied.delete(p.id);put(p);render()}
 else if(s==='purge'){if(!confirm(id.startsWith('bin:')?'Delete this earlier copy forever? The current entry stays. This cannot be undone.':'Delete this item forever, including earlier copies and restore points? This cannot be undone. Old exported files still contain it.'))return;await purge(id);await reload();chan?.postMessage(1)}
 }catch(x){status(x.name==='AbortError'?'Not saved: cancelled':'Failed. Nothing was changed');if(x.name!=='AbortError')alert(x.message)}});
 addEventListener('click',e=>{const b=e.target.closest('[data-a="clear"],[data-a="nophoto"]');if(b&&!confirm('Remove this image? A copy stays in Earlier versions.')){e.stopImmediatePropagation();e.preventDefault()}},true);
+/* v9: look for updates whenever the app is opened or resumed, then reload when it is safe */
+const APP_VERSION='v9';
+function startUpdates(){const sw=navigator.serviceWorker;if(!sw||!location.protocol.startsWith('http'))return;
+let had=!!sw.controller,waiting=false;
+const swap=()=>{if(!waiting||pending||preview||ready||document.activeElement?.matches('input,textarea'))return;waiting=false;location.reload()};
+sw.addEventListener('controllerchange',()=>{if(had){waiting=true;swap()}had=true});
+sw.register('sw.js',{updateViaCache:'none'}).then(r=>{const check=()=>{if(!document.hidden){r.update().catch(()=>{});swap()}};document.addEventListener('visibilitychange',check);addEventListener('pageshow',check);addEventListener('online',check);check();setInterval(check,1800000)}).catch(()=>{});
+addEventListener('hashchange',swap)}
 /* events */
 addEventListener('input',e=>{const t=e.target,d=t.dataset;if(t.id==='search'){const q=t.value.toLowerCase();document.querySelectorAll('.entry').forEach(x=>x.hidden=!x.textContent.toLowerCase().includes(q))}else if(d.k)set(d.k,t.value);else if(d.f)put({...S[d.id],[d.f]:t.type==='checkbox'?t.checked:t.value})});
 addEventListener('change',async e=>{const t=e.target,d=t.dataset;
@@ -364,5 +372,5 @@ if(a==='export-off'){set('lastexport',new Date().toLocaleString());const name=`p
 if(navigator.canShare?.({files:[file]})&&/iPad|iPhone|Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)await navigator.share({files:[file]}).catch(()=>{});else{const l=document.createElement('a');l.href=URL.createObjectURL(file);l.download=name;l.click()}}
 render()});
 let last=location.hash.split('/')[0];addEventListener('hashchange',()=>{render();const n=location.hash.split('/')[0];if(n!==last)scrollTo(0,0);last=n});
-(async()=>{try{DB=await open();load(await req('items','readonly',s=>s.getAll()));status('Ready. Saves automatically');navigator.storage?.persist?.();if(!get('v2')){if(Object.keys(S).length)await snapshot();set('v2','1')}if(!get('v4')){if(Object.keys(S).length)await snapshot();set('v4','1')}if(!get('v5')){if(Object.keys(S).length)await snapshot();set('v5','1')}if(!get('v6')){if(Object.keys(S).length)await snapshot();set('v6','1')}}catch(e){$('#warn').textContent='Storage is unavailable here, so nothing you type will be kept. Open the hosted app in Safari (not Private Browsing).';status('NOT saving')}render();
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})})();
+(async()=>{try{DB=await open();load(await req('items','readonly',s=>s.getAll()));status('Ready. Saves automatically ('+APP_VERSION+')');navigator.storage?.persist?.();if(!get('v2')){if(Object.keys(S).length)await snapshot();set('v2','1')}if(!get('v4')){if(Object.keys(S).length)await snapshot();set('v4','1')}if(!get('v5')){if(Object.keys(S).length)await snapshot();set('v5','1')}if(!get('v6')){if(Object.keys(S).length)await snapshot();set('v6','1')}}catch(e){$('#warn').textContent='Storage is unavailable here, so nothing you type will be kept. Open the hosted app in Safari (not Private Browsing).';status('NOT saving')}render();
+startUpdates()})();
