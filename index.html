@@ -59,7 +59,7 @@ nav b{font-size:1.4rem;border-bottom:1px solid #fff5;padding-bottom:3px}nav a{fo
 .sw button{width:36px;height:36px;border-radius:50%;border:2px solid #0003;padding:0;margin-right:6px;color:var(--ink)}
 .pad canvas{display:block;width:100%;border-radius:10px;background:#ffffff55;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}.photos figure{margin:0;background:#fff;color:#222;padding:8px;box-shadow:0 3px 9px #0003}.photos img{width:100%;height:auto}.photos .card textarea{width:100%}
-.book{max-width:820px;margin:auto}.chapter{background:#fbf6ec;color:#2e2a1e;padding:30px 22px;margin-bottom:22px;border-radius:4px 18px 18px 4px;box-shadow:0 6px 18px #0002}.chapter>h2{font-size:2rem;border-bottom:1px solid #5d604066;padding-bottom:8px}.cover{text-align:center;background:linear-gradient(160deg,#dfe2cc,#f1d9d8)}.cover h1{font-size:3rem}.area{border-top:3px solid #9aa384;padding-top:8px;margin-bottom:16px}
+.book{max-width:820px;margin:auto}.chapter{background:#fbf6ec;color:#2e2a1e;padding:30px 22px;margin-bottom:22px;border-radius:4px 18px 18px 4px;box-shadow:0 6px 18px #0002}.chapter>h2{font-size:2rem;border-bottom:1px solid #5d604066;padding-bottom:8px}.chapter.cover{text-align:center;background:linear-gradient(160deg,#dfe2cc,#f1d9d8)}.chapter.cover h1{font-size:3rem}.area{border-top:3px solid #9aa384;padding-top:8px;margin-bottom:16px}
 
 textarea,input[type=text],input:not([type]),li,figcaption{unicode-bidi:plaintext;text-align:start}
 .monthhead{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.monthhead h1{margin:0 auto 0 0}
@@ -69,4 +69,11 @@ textarea,input[type=text],input:not([type]),li,figcaption{unicode-bidi:plaintext
 .bigcal{margin:18px auto;max-width:900px}.bigcal .cal a{min-height:84px;font-size:1.05rem}
 .bigf{grid-template-columns:repeat(auto-fill,minmax(min(200px,44%),1fr))}.bigf .cover{height:150px}
 .page textarea.big{min-height:70vh;background:var(--card);border:0;border-radius:6px 20px 20px 6px;padding:22px;box-shadow:0 6px 18px #0002}
+.mf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 16px;margin:10px 0 24px}@media(min-width:700px){.mf-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:1300px){.mf-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.mf{text-align:center;min-width:0}.mf-link{display:block;color:var(--ink);text-decoration:none}.mf-shape{position:relative;width:100%;aspect-ratio:500/415;filter:drop-shadow(0 6px 8px #0004)}
+.mf-back{position:absolute;inset:0;width:100%;height:100%;z-index:1;fill:var(--c);filter:brightness(.38)}
+.mf-front{position:absolute;left:0;right:0;bottom:0;height:83.6%;z-index:2;overflow:hidden;border-radius:4.8%/7%;background-color:var(--c);box-shadow:0 -2px 6px #0006}
+.mf-front img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mf-name{display:block;font:1.25rem var(--serif);margin-top:8px}.mf-tools{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:4px}
+.mf-tools label,.mf-tools button{font-size:.85rem;min-height:36px;padding:6px 12px;border-radius:20px;border:1px solid var(--main);background:var(--card);color:var(--ink);cursor:pointer}
 </style></head><body><nav id="nav"></nav><main><button id="menu">☰ Menu</button><div id="warn"></div><div id="view"></div></main><div id="save" role="status">Loading…</div><script src="app.js"></script></body></html>

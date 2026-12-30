@@ -198,8 +198,7 @@ const url=URL.createObjectURL(f),im=new Image();im.src=url;await im.decode();con
 const data=c.toDataURL('image/jpeg',.92),[kind,key]=input.dataset.himg.split(':');
 const o=kind==='kv'?{id:'k:'+key,type:'kv',v:data}:kind==='id'?{...S[key],data}:{id:uid(),pos:Date.now(),type:'img',scope:key,data,caption:''};
 if(!DB)throw Error('storage is unavailable here');
-const save=()=>req('items','readwrite',x=>x.put(o));try{await save()}catch{DB=await open();await save()}
-S[o.id]=o;render();status('Photo saved ✓')}catch(x){status('Photo NOT saved');alert('Photo not saved: '+x.message)}}
+put(o);render()}catch(x){status('Photo NOT saved');alert('Photo not saved: '+x.message)}}
 addEventListener('click',e=>{const t=e.target;if(t.dataset?.himg)t.onchange=()=>homePhoto(t)},true);
 /* v4: writing, journal, yearbook */
 inp=(o,f,type='text',ph=f)=>type==='text'?`<textarea class="grow" rows="1" data-id="${o.id}" data-f="${f}" placeholder="${ph}" aria-label="${ph}">${esc(o[f])}</textarea>`:`<input type="${type}" data-id="${o.id}" data-f="${f}" value="${esc(o[f])}" placeholder="${ph}" aria-label="${ph}">`;
@@ -260,7 +259,10 @@ const planMark=d=>{const a=[...all('event',e=>e.date===d&&e.cat!=='Fitness'),...
 const monthWeeks=i=>{const out=[],first=iso(new Date(2027,i,1,12)),last=iso(new Date(2027,i+1,0,12));for(let w=monday(first);w<=last;w=add(w,7))out.push([w,w<first?first:w,add(w,6)>last?last:add(w,6)]);return out};
 const short=d=>day(d).toLocaleDateString('en',{month:'short',day:'numeric'});
 const activeMonth=()=>+focus().slice(5,7)-1;
-const folders=()=>`<div class="folders bigf">${M.map((n,i)=>folder('month/'+(i+1),n,get('m'+i+'theme'),i,i===activeMonth()?'<br><b>● Active</b>':i<activeMonth()?'<br><small>Archive</small>':'')).join('')}</div>`;
+const monthFolder=i=>{const k='m'+i,img=get(k+'cover'),tag=i===activeMonth()?'<b>● Active</b>':i<activeMonth()?'Archive':'';
+return `<div class="mf"><a class="mf-link" href="#month/${i+1}" aria-label="Open ${M[i]}"><div class="mf-shape" style="--c:${mcolor(i)}"><svg class="mf-back" viewBox="0 0 500 415" aria-hidden="true"><path d="M0 24Q0 0 24 0H262C300 0 306 30 320 68H476Q500 68 500 92V391Q500 415 476 415H24Q0 415 0 391Z"/></svg><div class="mf-front ${img?'':get(k+'pattern',['croc','dots','stripes'][i%3])}">${img?`<img src="${img}" alt="" style="object-position:50% ${+get(k+'pos',50)}%">`:''}</div></div><span class="mf-name">${M[i]}</span><small>${esc(get(k+'theme'))} ${tag}</small></a>
+<div class="mf-tools"><label>${img?'Replace':'Add photo'}<input type="file" accept="image/*" data-cover="${k}cover" hidden></label>${img?`<button data-a="clear" data-id="${k}cover">Remove</button>`:''}</div></div>`};
+const folders=()=>`<div class="mf-grid">${M.map((n,i)=>monthFolder(i)).join('')}</div>`;
 P.months=()=>'<h1>🗂️ Monthly folders</h1>'+folders();
 P.month=n=>{if(!n)return '<h1>🗓️ Monthly planner</h1>'+folders();const i=n-1,k='m'+i,img=get(k+'cover'),ym='2027-'+String(n).padStart(2,'0'),pos=get(k+'pos',50);
 return `<p><a href="#month">‹ All months</a></p><div class="monthhead"><h1>${M[i]} 2027</h1><a class="btn" href="#month/${Math.max(1,i)}" aria-label="Previous month">‹</a> <a class="btn" href="#month/${Math.min(12,i+2)}" aria-label="Next month">›</a></div>
